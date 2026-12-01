@@ -8,7 +8,7 @@
 // When a public URL exists (pages.dev or a custom domain), set SITE_URL below and
 // re-run: that turns on canonical, og:url, og:image, and the sitemap reference.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -16,7 +16,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(join(root, '..', 'portfolio.html'), 'utf8');
 
 // Final public origin, no trailing slash. Leave '' until the site is live.
-const SITE_URL = '';
+const SITE_URL = 'https://johnscottportfolio.fairball.workers.dev';
 
 const SPLIT = '<header class="site">';
 const idx = src.indexOf(SPLIT);
@@ -43,14 +43,20 @@ const person = {
 };
 if (SITE_URL) person.url = SITE_URL + '/';
 
-const urlTags = SITE_URL ? [
-  `  <link rel="canonical" href="${SITE_URL}/">`,
-  `  <meta property="og:url" content="${SITE_URL}/">`,
-  `  <meta property="og:image" content="${SITE_URL}/og.png">`,
-  `  <meta name="twitter:image" content="${SITE_URL}/og.png">`
-] : [
-  '  <!-- Set SITE_URL in build.mjs when live to emit canonical, og:url, og:image -->'
-];
+const urlTags = [];
+if (SITE_URL) {
+  urlTags.push(`  <link rel="canonical" href="${SITE_URL}/">`);
+  urlTags.push(`  <meta property="og:url" content="${SITE_URL}/">`);
+  // og:image is emitted only once the asset exists, so previews never point at a 404.
+  if (existsSync(join(root, 'og.png'))) {
+    urlTags.push(`  <meta property="og:image" content="${SITE_URL}/og.png">`);
+    urlTags.push(`  <meta property="og:image:width" content="1200">`);
+    urlTags.push(`  <meta property="og:image:height" content="630">`);
+    urlTags.push(`  <meta name="twitter:image" content="${SITE_URL}/og.png">`);
+  }
+} else {
+  urlTags.push('  <!-- Set SITE_URL in build.mjs when live to emit canonical, og:url, og:image -->');
+}
 
 const seoHead = [
   `  <title>${TITLE}</title>`,
@@ -81,3 +87,16 @@ ${bodyFragment}
 
 writeFileSync(join(root, 'index.html'), doc, 'utf8');
 console.log('Built index.html (' + doc.length + ' bytes), SITE_URL=' + (SITE_URL || '(none)'));
+
+// robots.txt + sitemap.xml are generated from SITE_URL so the domain lives in one place.
+if (SITE_URL) {
+  writeFileSync(join(root, 'robots.txt'),
+    `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`, 'utf8');
+  const today = new Date().toISOString().slice(0, 10);
+  writeFileSync(join(root, 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    `  <url>\n    <loc>${SITE_URL}/</loc>\n    <lastmod>${today}</lastmod>\n` +
+    `    <changefreq>monthly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n`, 'utf8');
+  console.log('Wrote robots.txt and sitemap.xml');
+}
