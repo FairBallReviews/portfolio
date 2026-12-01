@@ -333,6 +333,7 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:image" content="https://johnscottportfolio.fairball.workers.dev/og.png">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"John-Scott W. Smith","jobTitle":"Senior Manager, Digital Strategy","description":"Digital strategy and growth leader with fifteen years turning business goals into technical roadmaps that pay for themselves.","address":{"@type":"PostalAddress","addressLocality":"Richmond","addressRegion":"VA","addressCountry":"US"},"sameAs":["https://www.linkedin.com/in/John-ScottSmith"],"knowsAbout":["Digital Strategy","Marketing Analytics","Lifecycle Marketing","Marketing Operations","Revenue Growth","SQL","Power BI","Tableau","Salesforce Marketing Cloud"],"url":"https://johnscottportfolio.fairball.workers.dev/"}</script>
+  <!-- Set UMAMI_ID in build.mjs to enable Umami analytics (data-umami-event tags are already in place) -->
 </head>
 <body>
 <header class="site">
@@ -361,12 +362,12 @@
       <h1>I find the <em>revenue</em><br>strategy leaves <span class="mark">on the table.</span></h1>
       <p class="sub">I run the numbers, make the call on where to spend and where to pull back, win the room, and own the outcome. <span class="by">John-Scott W. Smith,</span> fifteen years turning business goals into technical roadmaps that pay for themselves.</p>
       <div class="cta-row">
-        <a class="btn solid" href="#work">See the work</a>
-        <a class="btn line" href="https://www.linkedin.com/in/John-ScottSmith" target="_blank" rel="noopener">
+        <a class="btn solid" href="#work" data-umami-event="see-work">See the work</a>
+        <a class="btn line" href="https://www.linkedin.com/in/John-ScottSmith" target="_blank" rel="noopener" data-umami-event="linkedin">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.55V9h3.57v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
           LinkedIn
         </a>
-        <span class="copyline email-slot"><button class="cbtn reveal-email" type="button">Reveal email</button></span>
+        <span class="copyline email-slot"><button class="cbtn reveal-email" type="button" data-umami-event="reveal-email">Reveal email</button></span>
       </div>
 
       <div class="hero-stats">
@@ -595,8 +596,8 @@
       <h2 style="margin-top:18px;">Let's talk about the number you need to move.</h2>
       <p class="dek">Open to Director and senior roles in digital strategy, marketing operations, and product. Recruiters welcome, reach out any time. Based in Richmond, VA.</p>
       <div class="creach">
-        <div class="cr"><div><div class="k">Email</div><div class="v email-slot" id="emailV"><button class="cbtn reveal-email" type="button">Reveal email</button></div></div></div>
-        <div class="cr"><div><div class="k">LinkedIn</div><div class="v"><a href="https://www.linkedin.com/in/John-ScottSmith" target="_blank" rel="noopener">linkedin.com/in/John-ScottSmith</a></div></div></div>
+        <div class="cr"><div><div class="k">Email</div><div class="v email-slot" id="emailV"><button class="cbtn reveal-email" type="button" data-umami-event="reveal-email">Reveal email</button></div></div></div>
+        <div class="cr"><div><div class="k">LinkedIn</div><div class="v"><a href="https://www.linkedin.com/in/John-ScottSmith" target="_blank" rel="noopener" data-umami-event="linkedin">linkedin.com/in/John-ScottSmith</a></div></div></div>
         <div class="cr"><div><div class="k">Résumé</div><div class="v" id="resumeV">Contact for an updated résumé.</div></div></div>
       </div>
       <footer class="foot">
@@ -649,11 +650,13 @@
         a.className = 'emaillink';
         a.href = 'mailto:' + addr;
         a.textContent = addr;
+        a.setAttribute('data-umami-event', 'email-click');
         slot.appendChild(a);
         var cp = document.createElement('button');
         cp.className = 'cbtn';
         cp.type = 'button';
         cp.textContent = 'Copy';
+        cp.setAttribute('data-umami-event', 'email-copy');
         cp.addEventListener('click', function () { copyText(addr); });
         slot.appendChild(cp);
       });

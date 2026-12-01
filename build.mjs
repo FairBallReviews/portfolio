@@ -18,6 +18,12 @@ const src = readFileSync(join(root, '..', 'portfolio.html'), 'utf8');
 // Final public origin, no trailing slash. Leave '' until the site is live.
 const SITE_URL = 'https://johnscottportfolio.fairball.workers.dev';
 
+// Umami analytics (privacy-friendly, cookieless). Paste the website id from your
+// Umami site once created; leave '' to omit the tag. UMAMI_SRC is the loader URL
+// (Umami Cloud default below; replace with your self-hosted .../script.js if self-hosting).
+const UMAMI_SRC = 'https://cloud.umami.is/script.js';
+const UMAMI_ID = '';
+
 const SPLIT = '<header class="site">';
 const idx = src.indexOf(SPLIT);
 if (idx === -1) {
@@ -71,6 +77,10 @@ const seoHead = [
   '  <script type="application/ld+json">' + JSON.stringify(person) + '</script>'
 ].join('\n');
 
+const umamiTag = UMAMI_ID
+  ? `  <script defer src="${UMAMI_SRC}" data-website-id="${UMAMI_ID}"></script>`
+  : '  <!-- Set UMAMI_ID in build.mjs to enable Umami analytics (data-umami-event tags are already in place) -->';
+
 const doc = `<!doctype html>
 <html lang="en">
 <head>
@@ -78,6 +88,7 @@ const doc = `<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 ${headFragment}
 ${seoHead}
+${umamiTag}
 </head>
 <body>
 ${bodyFragment}
